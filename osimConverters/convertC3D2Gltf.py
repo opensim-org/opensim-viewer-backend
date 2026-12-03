@@ -71,7 +71,7 @@ def convertC3D2Gltf(c3dFilePath, options) :
               print("File has no Units specifications, NMS assumed.")
 
           firstForceIndex = createForceNodes(shape, forcesDictionary, unitConversionToMeters, scaleData, forceScale, firstForceFrame, gltf, topForcesNode)
-          convertForcesTableToGltfAnimation(gltf, forcesDataTable, unitConversionToMeters, forcesDictionary, firstForceIndex)
+          convertForcesTableToGltfAnimation(gltf, forcesDataTable, unitConversionToMeters, forcesDictionary, firstForceIndex, options)
 
     return gltf
 

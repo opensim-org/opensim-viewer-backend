@@ -11,6 +11,7 @@ def main():
     options =  osimConverters.osimViewerOptions()
     options.setShowMuscles(False)
     options.setShowMarkers(False)
+    options.setForceCustomScale([0.2, 1.0, 0.2])
     # ovp.addModelAndMotionFiles('D:/dev/src/opensim-viewer-backend/smart/leg6dof9musc.osim',
     #                            ['D:/dev/src/opensim-viewer-backend/smart/leg69_IK_stance.mot'])
     # runningGltf = ovp.getGltf();
@@ -23,13 +24,28 @@ def main():
     # ovp.addModelFile("D:/dev/opensim-viewer-backend/LaiUhlrich2022_scaled_obj.osim")
     # ovp.saveGltf('fails.gltf')
     # # ## Model with no wrapping 
-    ovp.addModelAndMotionFiles('D:/dev/src/opensim-viewer-backend/smart/LaiUhlrich2022_KA_scaled.osim', 
-                                  ['D:/dev/src/opensim-viewer-backend/smart/rc_l1_trimmed.mot'], options)
+    ovp.addModelAndMotionFiles('D:\\dev\\ID119\\opensim\\LaiUhlrich2022_KA_scaled.osim', 
+                                  ['D:\\dev\\ID119\\opensim\\rc_l1_trimmed.mot'], options)
     runningGltf = ovp.getGltf();
     options.setAddToCurrentGltf(True);
     #ovp.saveGltf('D:/dev/src/opensim-viewer-backend/smart/rc_l1_trimmed.gltf')
-    osimConverters.convertForceFileToGltf('D:/dev/src/opensim-viewer-backend/smart/rc_l1_grf.mot', options, runningGltf)
-    ovp.writeGltf(runningGltf, 'D:/dev/src/opensim-viewer-backend/smart/motion_with_forces.gltf');
+    osimConverters.convertForceFileToGltf('D:\\dev\\ID119\\opensim\\rc_l1_grf.mot', options, runningGltf)
+    ovp.writeGltf(runningGltf, 'D:\\dev\\ID119\\opensim\\motion_with_forces.gltf');
+    # import osimConverters as osimC
+    # three_json = osimC.convertOsimFileSetToThreeJSON(
+    #     'D:\\dev\\ID119\\opensim\\LaiUhlrich2022_KA_scaled.osim', 
+    #     ['D:\\dev\\ID119\\opensim\\rc_l1_trimmed.mot'], 
+    #       geometrySearchPath='Geometry')
+
+    # Marker data or C3D data
+    # three_json = osimC.convertNativeFileToThreeJSON('markers.trc')
+    # three_json = osimC.convertNativeFileToThreeJSON('trial.c3d')
+
+    # # Force data
+    # three_json = osimC.convertForceFileToThreeJSON('forces.mot')
+
+    # Save
+    # osimC.saveThreeJSON(three_json, 'model_motion_threejs.json')
     # # ovp3 = osimViewport.osimViewport()
     # ovp.addDataFile('D:/DemoFiles/subject01_walk.trc')
     # ovp.saveGltf('walkColors.gltf')

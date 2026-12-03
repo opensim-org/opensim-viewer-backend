@@ -71,7 +71,7 @@ def convertMotForce2Gltf(motFilePath, shape, options, startingGltf) :
 
     # Create nodes for the experimental forces, 1 node per force
     firstNodeIndex = createForceNodes(shape, forcesDictionary, unitConversionToMeters, scaleData, forceScale, firstDataFrame, gltf, topNode)
-    convertForcesTableToGltfAnimation(gltf, timeSeriesTableVec3, unitConversionToMeters, forcesDictionary, firstNodeIndex)
+    convertForcesTableToGltfAnimation(gltf, timeSeriesTableVec3, unitConversionToMeters, forcesDictionary, firstNodeIndex, options)
     return gltf
 
 
