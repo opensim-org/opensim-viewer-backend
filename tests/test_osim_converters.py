@@ -164,9 +164,43 @@ def test_leg6dof9musc_motion_and_ground_reaction_force_regression():
     assert sum(len(animation.channels) for animation in gltf.animations) > (
         model_animation_channel_count
     )
-    gltf.save("leg6dof9musc.gltf")
 
 
+@pytest.mark.parametrize(
+    ("extension", "converter_name"),
+    [
+        (".trc", "convertTrc2Gltf"),
+        (".c3d", "convertC3D2Gltf"),
+        (".mot", "convertMotForce2Gltf"),
+        (".osim", "convertOsim2Gltf"),
+        (".osimz", "convertOsimZip2Gltf"),
+    ],
+)
+def test_convert_native_file_dispatches_by_extension(
+    monkeypatch, extension, converter_name
+):
+    calls = []
+    expected = object()
+
+    def fake_converter(*args):
+        calls.append(args)
+        return expected
+
+    monkeypatch.setattr(osimC, converter_name, fake_converter)
+    options = object()
+    starting_gltf = object()
+    path = f"capture{extension}"
+
+    result = osimC.convertNativeFileToGLTF(path, options, starting_gltf)
+
+    assert result is expected
+    assert len(calls) == 1
+    if extension in {".trc", ".c3d", ".mot"}:
+        assert calls[0] == (path, options, starting_gltf)
+    elif extension == ".osim":
+        assert calls[0] == (path, "Geometry", [], options, starting_gltf)
+    else:
+        assert calls[0] == (path, options)
 def test_convert_trc2gltf_converts_marker_table(monkeypatch, tmp_path):
     converter = importlib.import_module("osimConverters.convertTrc2Gltf")
     trc_file = tmp_path / "markers.trc"
@@ -297,7 +331,7 @@ def test_create_force_dictionary_supports_force_and_point_labels():
 
 def test_converter_scale_constants():
     assert getMarkerMeshScale() == pytest.approx(0.01)
-    assert getForceMeshScale() == pytest.approx(0.2)
+    assert getForceMeshScale() == pytest.approx(1.0)
     assert getForceNormalizationScale() == pytest.approx(0.001)
 
 
@@ -324,6 +358,7 @@ def test_viewer_options_defaults_and_setters():
     assert options.getShowMuscles() is True
     assert options.getShowMarkers() is True
     assert options.getAddToCurrentGltf() is False
+    assert options.getForceCustomScale() == [0.1, 1.0, 0.1]
 
     options.setExperimentalMarkerShape("cube")
     options.setExperimentalMarkerColor([1, 0, 0])
@@ -331,6 +366,7 @@ def test_viewer_options_defaults_and_setters():
     options.setShowMuscles(False)
     options.setShowMarkers(False)
     options.setAddToCurrentGltf(True)
+    options.setForceCustomScale([0.2, 2.0, 0.2])
 
     assert options.getExperimentalMarkerShape() == "cube"
     assert options.getExperimentalMarkerColor() == [1, 0, 0]
@@ -338,6 +374,7 @@ def test_viewer_options_defaults_and_setters():
     assert options.getShowMuscles() is False
     assert options.getShowMarkers() is False
     assert options.getAddToCurrentGltf() is True
+    assert options.getForceCustomScale() == [0.2, 2.0, 0.2]
 
 
 def test_locate_folder_containing_file_in_nested_directory(tmp_path):
