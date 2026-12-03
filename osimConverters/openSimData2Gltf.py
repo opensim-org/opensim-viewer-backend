@@ -20,7 +20,7 @@ def getMarkerMeshScale():
   return .01
 
 def getForceMeshScale():
-  return 0.2
+  return 1.0 # moved to a separate customization in options
 
 def getForceNormalizationScale():
   return .001
@@ -220,7 +220,7 @@ def addTranslationAccessor(gltf, dataTable, colIndex, conversionToMeters):
   posDataBufferView.byteOffset = 0
   posDataBufferView.byteLength = posDataBuffer.byteLength
 
-def addRSAccessors(gltf, dataTable, colIndexT, conversionToMeters):
+def addRSAccessors(gltf, dataTable, colIndexT, conversionToMeters, options=None):
   "Add buffer, bufferview and accessor for rotation, scale data columns"
   "Following grf.mot format, we have one column that is a vector with"
   "direction (R) that will be converted into quaternion for use in gltf and magnitude (S). The scaling"
@@ -270,7 +270,7 @@ def addRSAccessors(gltf, dataTable, colIndexT, conversionToMeters):
   minValue = [100000.0, 100000.0, 100000.0, 100000]
   for row in range(dataTable.getNumRows()):
     # this all can be optimized once done
-     quat, scale = convertForceVectorToRS(colData[row])
+     quat, scale = convertForceVectorToRS(colData[row], options)
      rawRow = 4*row
      rawRow3 = 3*row
      rotationData[ rawRow] = quat[0]
@@ -313,10 +313,14 @@ def addRSAccessors(gltf, dataTable, colIndexT, conversionToMeters):
   encodedScales = base64.b64encode(scaleData).decode("ascii")
   scaleDataBuffer.uri = f"data:application/octet-stream;base64,{encodedScales}"
 
-def convertForceVectorToRS(forceVector):
+def convertForceVectorToRS(forceVector, options=None):
  "Convert non unit vector in ground frame into a quaternion and a scale vec3" 
+ if (options!=None):
+    customScale = options.getForceCustomScale()
+ else:
+    customScale = [0.1, 1.0, 0.1] # default scale for arrow mesh, radius 0.1, height 1.0
  mag = np.linalg.norm(forceVector.to_numpy())* getForceNormalizationScale()
- scales = np.array([getForceMeshScale(), getForceMeshScale()*mag, getForceMeshScale()])
+ scales = np.array([getForceMeshScale()*customScale[0], getForceMeshScale()*customScale[1]*mag, getForceMeshScale()*customScale[2]]) #apply custom scaling
 
  if (mag < 1e-10): #avoid nans, scale of 0, rot is arbitrary
     rotz = [1., 0., 0., 0.]
@@ -429,7 +433,7 @@ def convertPositionDataToGltfAnimation(gltfTop, timeSeriesTableVec3, conversionT
     # print("addTranslationAccessor at index ", markerIndex, "name=", timeSeriesTableVec3.getColumnLabel(markerIndex))
     addTranslationAccessor(gltfTop, timeSeriesTableVec3, markerIndex, conversionToMeters)
 
-def convertForcesTableToGltfAnimation(gltfTop, timeSeriesTableVec3, conversionToMeters, dict, firstForceNodeIndex) :
+def convertForcesTableToGltfAnimation(gltfTop, timeSeriesTableVec3, conversionToMeters, dict, firstForceNodeIndex, options=None) :
   "Take force data and convert into animations in gltf format" 
   "last argument is a dictionary that maps a force to a column index"
   "The code assumes the convention of a force_vec3 followed by force_pos3 next column"
@@ -494,7 +498,7 @@ def convertForcesTableToGltfAnimation(gltfTop, timeSeriesTableVec3, conversionTo
     scaleChannel.target = target
     animation.channels.append(scaleChannel)
     # create accessor for rotation data
-    addRSAccessors(gltfTop, timeSeriesTableVec3, dict[force], conversionToMeters)
+    addRSAccessors(gltfTop, timeSeriesTableVec3, dict[force], conversionToMeters, options)
     #
     forceIndex = forceIndex+1
 

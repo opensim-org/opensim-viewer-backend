@@ -46,6 +46,7 @@ class osimViewerOptions:
         self._experimentalMarkerShape = 'sphere'
         self._experimentalMarkerColor = ""
         self._forceShape = 'arrow'
+        self._forceCustomScale = [0.1, 1.0, 0.1] # default scale for arrow mesh, radius 0.1, height 1.0
         self._showMuscles = True
         self._showMarkers = True
         # When combining multiple animation sources
@@ -72,6 +73,12 @@ class osimViewerOptions:
 
     def getForceShape(self): 
         return self._forceShape
+
+    def setForceCustomScale(self, customScale):
+        self._forceCustomScale = customScale
+
+    def getForceCustomScale(self):
+        return self._forceCustomScale
 
     def setShowMuscles(self, toShow):
         self._showMuscles = toShow
