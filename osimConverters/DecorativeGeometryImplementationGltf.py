@@ -288,16 +288,7 @@ class DecorativeGeometryImplementationGltf(osim.simbody.DecorativeGeometryImplem
 
 
     def implementTorusGeometry(self, arg0):
-        torus=vtk.vtkParametricTorus();
-        torusSource = vtk.vtkParametricFunctionSource();
-        torusSource.SetParametricFunction(torus);
-        torusMapper=vtk.vtkPolyDataMapper();
-        torusMapper.SetInputConnection(torusSource.GetOutputPort());
-        torus.SetRingRadius(arg0.getTorusRadius()+arg0.getTubeRadius());
-        torus.SetCrossSectionRadius(arg0.getTubeRadius());
-        polyDataOutput = torusSource.GetOutput();
-        self.createGLTFNodeAndMeshFromPolyData(arg0, "Torus:", polyDataOutput, self.getMaterialIndexByType())
-        return
+        raise NotImplementedError("Torus geometry not yet implemented in GLTF converter")   
         
     def implementArrowGeometry(self, arg0):
         return _simbody.DecorativeGeometryImplementation_implementArrowGeometry(self, arg0)
@@ -423,77 +414,6 @@ class DecorativeGeometryImplementationGltf(osim.simbody.DecorativeGeometryImplem
                 retTransform[i+4*j] *= scaleFactors.get(j);
             retTransform[12+i] = p.get(i)*self.unitConversion;
         return retTransform
-
-    # def addMeshForPolyData(self, polyData: vtk.vtkPolyData, mat: int):
-    #     tris = vtk.vtkTriangleFilter()
-    #     tris.SetInputData(polyData);
-    #     tris.Update()
-    #     triPolys = tris.GetOutput()
-
-    #     # This follows vtkGLTFExporter flow
-    #     pointData = triPolys.GetPoints().GetData();
-    #     self.writeBufferAndView(pointData, ARRAY_BUFFER)
-    #     bounds = triPolys.GetPoints().GetBounds()
-    #     # create accessor
-    #     pointAccessor = Accessor()
-    #     pointAccessor.bufferView= len(self.bufferViews)-1
-    #     pointAccessor.byteOffset = 0
-    #     pointAccessor.type = VEC3
-    #     pointAccessor.componentType = FLOAT
-    #     pointAccessor.count = pointData.GetNumberOfTuples()
-    #     maxValue = [bounds[1], bounds[3], bounds[5]]
-    #     minValue = [bounds[0], bounds[2], bounds[4]]
-    #     pointAccessor.min = minValue
-    #     pointAccessor.max = maxValue
-    #     self.accessors.append(pointAccessor)
-    #     pointAccessorIndex = len(self.accessors)-1
-
-    #     # Now the normals
-    #     normalsFilter = vtk.vtkPolyDataNormals();
-    #     normalsFilter.SetInputData(triPolys)
-    #     normalsFilter.ComputePointNormalsOn()
-    #     normalsFilter.Update()
-    #     normalsData = normalsFilter.GetOutput().GetPointData().GetNormals();
-    #     self.writeBufferAndView(normalsData, ARRAY_BUFFER)
-    #     normalsAccessor = Accessor()
-    #     normalsAccessor.bufferView= len(self.bufferViews)-1
-    #     normalsAccessor.byteOffset = 0
-    #     normalsAccessor.type = VEC3
-    #     normalsAccessor.componentType = FLOAT
-    #     normalsAccessor.count = pointData.GetNumberOfTuples()
-    #     self.accessors.append(normalsAccessor)
-    #     normalsAccessorIndex = len(self.accessors)-1
-
-    #     # now vertices
-    #     primitive = Primitive()
-    #     primitive.mode = 4
-    #     if (self.processingPath):
-    #         primitive.material = self.currentPathMaterial
-    #     else:
-    #         primitive.material = mat
-    #     meshPolys = triPolys.GetPolys()
-    #     ia = vtk.vtkUnsignedIntArray()
-    #     idList = vtk.vtkIdList()
-    #     while meshPolys.GetNextCell(idList):
-    #         # do something with the cell
-    #         for i in range(idList.GetNumberOfIds()):
-    #             pointId = idList.GetId(i)
-    #             ia.InsertNextValue(pointId)
-    #     self.writeBufferAndView(ia, ELEMENT_ARRAY_BUFFER)
-
-    #     indexAccessor = Accessor()
-    #     indexAccessor.bufferView = len(self.bufferViews) - 1;
-    #     indexAccessor.byteOffset = 0
-    #     indexAccessor.type = SCALAR
-    #     indexAccessor.componentType = UNSIGNED_INT
-    #     indexAccessor.count =  meshPolys.GetNumberOfCells() * 3;
-    #     primitive.indices = len(self.accessors)
-    #     self.accessors.append(indexAccessor);
-    #     primitive.attributes.POSITION= pointAccessorIndex
-    #     primitive.attributes.NORMAL = normalsAccessorIndex
-    #     newMesh = Mesh()
-    #     newMesh.primitives.append(primitive)
-    #     return newMesh;
 
     def addGltfMeshForPolygonalMesh(self, polyMesh: osim.PolygonalMesh, mat: int):
         """_summary_
