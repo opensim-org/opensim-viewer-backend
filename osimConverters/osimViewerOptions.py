@@ -54,7 +54,8 @@ class osimViewerOptions:
         self._addTracksOnly = False
         # add to existing GLtf
         # add to the passed in Gltf allowing for multiple models to coexist
-        self._addToCurrentGltf = False;  
+        self._addToCurrentGltf = False;
+        self._boneColor = [.64, .56, .45, 1.0] 
 
     def setExperimentalMarkerShape(self, markerShapeString):
         self._experimentalMarkerShape = markerShapeString
@@ -64,6 +65,9 @@ class osimViewerOptions:
 
     def  setExperimentalMarkerColor(self, rgb):
         self._experimentalMarkerColor = rgb
+
+    def setDefaultBoneColor(self, rgba):
+        self._boneColor = rgba
 
     def getExperimentalMarkerColor(self):
         return self._experimentalMarkerColor
