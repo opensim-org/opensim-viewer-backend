@@ -55,7 +55,7 @@ class osimViewerOptions:
         # add to existing GLtf
         # add to the passed in Gltf allowing for multiple models to coexist
         self._addToCurrentGltf = False;
-        self._boneColor = [.64, .56, .45, 1.0] 
+        self._boneColor = [.64, .56, .45, 1.0]  # light skin tone color
 
     def setExperimentalMarkerShape(self, markerShapeString):
         self._experimentalMarkerShape = markerShapeString
