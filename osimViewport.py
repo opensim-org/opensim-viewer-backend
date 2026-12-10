@@ -144,3 +144,15 @@ class osimViewport:
                 gltfJson.save(suggestedName)
             else:
                 gltfJson.save(suggestedName+'.gltf')
+    def  writeGlb(self, gltfJson, suggestedName=None):
+            if (suggestedName==None):
+                if (self._outputName == ""):
+                    shortname = Path(self._modelFile).stem
+                    gltfJson.save(shortname+'.glb')
+                else:
+                    gltfJson.save(self._outputName)
+            else:
+                if (suggestedName.endswith(".glb")):
+                    gltfJson.save(suggestedName)
+                else:
+                    gltfJson.save(suggestedName+'.glb')
