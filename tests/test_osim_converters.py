@@ -70,7 +70,7 @@ def test_convert_osim2gltf_initializes_model_and_returns_gltf(monkeypatch, tmp_p
         def addBodyFrames(self, model):
             pass
 
-        def addDefaultMaterials(self):
+        def addDefaultMaterials(self, options=None):
             pass
 
         def get_GLTF(self):
