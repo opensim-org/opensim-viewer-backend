@@ -8,6 +8,7 @@ import pytest
 import osimConverters as osimC
 from osimConverters import ViewVolume, osimViewerOptions
 from osimConverters.convertOsimZip2Gltf import locateFolderContainingFile
+from osimConverters.mergeGltf import merge_gltf
 from osimConverters.openSimData2Gltf import (
     createForceDictionary,
     getForceMeshScale,
@@ -70,7 +71,7 @@ def test_convert_osim2gltf_initializes_model_and_returns_gltf(monkeypatch, tmp_p
         def addBodyFrames(self, model):
             pass
 
-        def addDefaultMaterials(self):
+        def addDefaultMaterials(self, options=None):
             pass
 
         def get_GLTF(self):
@@ -128,10 +129,46 @@ def test_convert_osim2gltf_double_pendulum_regression():
     node_names = {node.name for node in gltf.nodes}
     assert "Model:double_pendulum" in node_names
     assert "Ground" in node_names
-    assert any(name.startswith("Body:/bodyset/rod1") for name in node_names)
-    assert any(name.startswith("Body:/bodyset/rod2") for name in node_names)
+    body_nodes = {
+        node.name: node
+        for node in gltf.nodes
+        if node.name in {"Body:/bodyset/rod1", "Body:/bodyset/rod2"}
+    }
+    assert set(body_nodes) == {"Body:/bodyset/rod1", "Body:/bodyset/rod2"}
+    assert all(body_nodes[name].children for name in body_nodes)
+    assert len(gltf.meshes) >= 2
+    ground = next(node for node in gltf.nodes if node.name == "Ground")
+    assert len(ground.children) == 2
     assert gltf.scenes[0].nodes == [0]
 
+
+def test_convert_pendulum_and_double_pendulum_then_merge_regression():
+    converter = importlib.import_module("osimConverters.convertOsim2Gltf")
+    options = osimViewerOptions()
+    options.setShowMuscles(False)
+
+    pendulum = converter.convertOsim2Gltf(
+        str(Path(__file__).with_name("pend.osim")), "", options=options
+    )
+    double_pendulum = converter.convertOsim2Gltf(
+        str(Path(__file__).with_name("double_pendulum.osim")),
+        "",
+        options=options,
+    )
+    merged = merge_gltf(pendulum, double_pendulum, wrapper_name="double_pendulum")
+
+    node_names = {node.name for node in merged.nodes}
+    assert "Model:pendulum" in node_names
+    assert "Body:/bodyset/b0" in node_names
+    assert "Model:double_pendulum" in node_names
+    assert "Body:/bodyset/rod1" in node_names
+    assert "Body:/bodyset/rod2" in node_names
+    assert merged.scenes[0].nodes == [0, len(merged.nodes) - 1]
+    wrapper = merged.nodes[-1]
+    assert wrapper.name == "double_pendulum"
+    assert wrapper.children == [len(pendulum.nodes)]
+    assert len(merged.meshes) == len(pendulum.meshes) + len(double_pendulum.meshes)
+    merged.save("merged_double_pendulum.glb") 
 
 def test_leg6dof9musc_motion_and_ground_reaction_force_regression():
     fixture_dir = Path(__file__).parent

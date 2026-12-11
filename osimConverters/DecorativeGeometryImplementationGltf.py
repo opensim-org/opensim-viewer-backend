@@ -326,7 +326,7 @@ class DecorativeGeometryImplementationGltf(osim.simbody.DecorativeGeometryImplem
             self.mapMobilizedBodyIndexToNodes[body.getMobilizedBodyIndex()]=bodyNode
             self.mapMobilizedBodyIndexToNodeIndex[body.getMobilizedBodyIndex()] = nodeIndex
 
-    def addDefaultMaterials(self):
+    def addDefaultMaterials(self, options=None):
         # create the following materials:
         # 0. default bone material for meshes
         # 1 shiny cyan material for wrap objects and contact surfaces
@@ -341,7 +341,11 @@ class DecorativeGeometryImplementationGltf(osim.simbody.DecorativeGeometryImplem
         self.MaterialGrouping["WrapCylinder"] = "Wrapping"
         self.MaterialGrouping["WrapEllipsoid"] = "Wrapping"
         self.MaterialGrouping["WrapTorus"] = "Wrapping"
-        self.mapTypesToMaterialIndex["Mesh"] = self.addMaterialToGltf("default", [0.8, 0.8, 0.8, 1.0], 0.5)
+        self.MaterialGrouping["Mesh"] = "Mesh"
+        if (options != None):
+            self.mapTypesToMaterialIndex["Mesh"] = self.addMaterialToGltf("default", options._boneColor, 0.5)
+        else:
+            self.mapTypesToMaterialIndex["Mesh"] = self.addMaterialToGltf("default", [0.8, 0.8, 0.8, 1.0], 0.5)
         self.mapTypesToMaterialIndex["Wrapping"] = self.addMaterialToGltf("obstacle", [0, .9, .9, 0.7], 1.0)
         self.mapTypesToMaterialIndex["Marker"] = self.addMaterialToGltf("markerMat", [1.0, .6, .8, 1.0], 1.0)
         self.mapTypesToMaterialIndex["Force"] = self.addMaterialToGltf("forceMat", [0, .9, 0, 0.7], .9)

@@ -42,7 +42,7 @@ def convertOsim2Gltf(osimModelFilePath, geometrySearchPath, motionPaths=[], opti
   decorativeGeometryImp.addModelNode(model); 
   decorativeGeometryImp.addGroundFrame(model.getGround()); 
   decorativeGeometryImp.addBodyFrames(model);
-  decorativeGeometryImp.addDefaultMaterials();
+  decorativeGeometryImp.addDefaultMaterials(options);
   
   # Now cycle through all frames and add attached geometry/artifacts by calling generateDecorations
   mdh = model.getDisplayHints();
