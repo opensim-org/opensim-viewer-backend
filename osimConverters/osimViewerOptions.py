@@ -49,9 +49,6 @@ class osimViewerOptions:
         self._forceCustomScale = [0.1, 1.0, 0.1] # default scale for arrow mesh, radius 0.1, height 1.0
         self._showMuscles = True
         self._showMarkers = True
-        # When combining multiple animation sources
-        # add new tracks in same animation instead of a separate animation
-        self._addTracksOnly = False
         # add to existing GLtf
         # add to the passed in Gltf allowing for multiple models to coexist
         self._addToCurrentGltf = False;
@@ -95,9 +92,6 @@ class osimViewerOptions:
 
     def getShowMarkers(self):
         return self._showMarkers
-
-    def setAddTracksOnly(self, addTracksOnly):
-        self._addTracksOnly = addTracksOnly
 
     def setAddToCurrentGltf(self, addToGltfIfAvailable):
         self._addToCurrentGltf = addToGltfIfAvailable
